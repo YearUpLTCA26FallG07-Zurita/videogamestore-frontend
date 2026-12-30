@@ -30,10 +30,14 @@ function showImageDetailForm(product, imageUrl)
 
 function loadHome()
 {
-    templateBuilder.build('home',{},'main')
+    // the filter controls start fresh on this page, so the saved filters must too
+    productService.clearFilters();
 
-    productService.search();
-    categoryService.getAllCategories(loadCategories);
+    // wait for the page layout, so the products and categories have somewhere to go
+    templateBuilder.build('home', {}, 'main', () => {
+        productService.search();
+        categoryService.getAllCategories(loadCategories);
+    });
 }
 
 function editProfile()

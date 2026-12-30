@@ -93,6 +93,15 @@ class ProductService {
         this.filter.subCategory = undefined;
     }
 
+    clearFilters()
+    {
+        this.clearCategoryFilter();
+        this.clearMinPriceFilter();
+        this.clearMaxPriceFilter();
+        this.clearSubcategoryFilter();
+        this.setFreeOnlyFilter(false);
+    }
+
     search()
     {
         const url = `${config.baseUrl}/products${this.filter.queryString()}`;
