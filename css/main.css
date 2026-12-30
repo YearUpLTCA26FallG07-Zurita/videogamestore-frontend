@@ -249,6 +249,18 @@ main > .content-form .cart-item
     display: flex;
 }
 
+.product > .add-button .btn
+{
+    --bs-btn-bg: #FF8859;
+    --bs-btn-border-color: #FF8859;
+    /* a little darker when pointed at or pressed */
+    --bs-btn-hover-bg: #f27440;
+    --bs-btn-hover-border-color: #f27440;
+    --bs-btn-active-bg: #e0632f;
+    --bs-btn-active-border-color: #e0632f;
+    --bs-btn-focus-shadow-rgb: 255, 136, 89;
+}
+
 .visible
 {
     display: block;
