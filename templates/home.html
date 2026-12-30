@@ -10,19 +10,14 @@
         <label for="category-select">Category</label>
     </div>
     <div>
-        <label for="min-price" class="form-label">Minimum Price: $ <span id="min-price-display">0</span></label>
-        <div class="price-slider">
+        <div class="form-label">Price Range: $ <span id="min-price-display">0</span> - $ <span id="max-price-display">300</span></div>
+        <div class="price-slider" onpointerdown="startPriceDrag(event)" onpointermove="movePriceDrag(event)"
+             onpointerup="endPriceDrag(event)" onpointercancel="endPriceDrag(event)">
+            <div class="price-range"></div>
             <input type="range" class="form-range" id="min-price" min="0" max="300" step="1" value="0"
-                   onpointerdown="startSliderClick(event)" onpointerup="endSliderClick(event)"
-                   oninput="slidePrice(this)" onchange="snapToMark(this); setMinPrice(this)">
-        </div>
-    </div>
-    <div>
-        <label for="max-price" class="form-label">Maximum Price: $ <span id="max-price-display">300</span></label>
-        <div class="price-slider">
+                   aria-label="Minimum price" oninput="slidePrice(this)" onchange="setPriceRange()">
             <input type="range" class="form-range" id="max-price" min="0" max="300" step="1" value="300"
-                   onpointerdown="startSliderClick(event)" onpointerup="endSliderClick(event)"
-                   oninput="slidePrice(this)" onchange="snapToMark(this); setMaxPrice(this)">
+                   aria-label="Maximum price" oninput="slidePrice(this)" onchange="setPriceRange()">
         </div>
     </div>
     <div class="form-check form-switch mb-3">

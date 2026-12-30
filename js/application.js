@@ -102,72 +102,142 @@ function setSubcategory(control)
 
 }
 
-// runs on every $1 step while a price slider is moving
+// ---- price range slider: the left knob is the lowest price, the right knob is the highest ----
+
+const PRICE_LIMIT = 300;
+const PRICE_MARK = 25;
+const KNOB_SIZE = 16; // pixels, matches the 1rem knob in the CSS
+
+// what is being dragged: "min", "max", "bar", or "either" when both knobs are on the same price
+let priceDrag = null;
+
+function getPriceRange()
+{
+    return {
+        min: Number(document.getElementById("min-price").value),
+        max: Number(document.getElementById("max-price").value)
+    };
+}
+
+// moves the knobs, the bar between them, and the prices in the label
+function showPriceRange(min, max)
+{
+    const minControl = document.getElementById("min-price");
+    const slider = minControl.parentElement;
+
+    minControl.value = min;
+    document.getElementById("max-price").value = max;
+    document.getElementById("min-price-display").innerText = min;
+    document.getElementById("max-price-display").innerText = max;
+
+    slider.style.setProperty("--from", min / PRICE_LIMIT);
+    slider.style.setProperty("--to", max / PRICE_LIMIT);
+}
+
+// moves one knob; the knobs can meet, but not pass each other
+function moveKnob(knob, price)
+{
+    const { min, max } = getPriceRange();
+
+    if(knob === "min") showPriceRange(Math.min(Math.max(price, 0), max), max);
+    else showPriceRange(min, Math.max(Math.min(price, PRICE_LIMIT), min));
+}
+
+// arrow keys move the knob that has focus
 function slidePrice(control)
 {
-    const min = document.getElementById("min-price");
-    const max = document.getElementById("max-price");
+    const min = Number(document.getElementById("min-price").value);
+    const max = Number(document.getElementById("max-price").value);
 
-    // the two sliders can meet, but not cross
-    if(Number(min.value) > Number(max.value))
+    if(control.id === "min-price") showPriceRange(Math.min(min, max), max);
+    else showPriceRange(min, Math.max(min, max));
+}
+
+function startPriceDrag(event)
+{
+    if(event.button !== 0 || document.getElementById("min-price").disabled) return;
+
+    const slider = event.currentTarget;
+    const box = slider.getBoundingClientRect();
+    const pixelsPerDollar = (box.width - KNOB_SIZE) / PRICE_LIMIT;
+    const price = Math.round((event.clientX - box.left - KNOB_SIZE / 2) / pixelsPerDollar);
+
+    let { min, max } = getPriceRange();
+    const nearest = Math.abs(price - min) <= Math.abs(price - max) ? "min" : "max";
+    const distance = Math.min(Math.abs(price - min), Math.abs(price - max)) * pixelsPerDollar;
+    const onKnob = distance <= KNOB_SIZE / 2;
+
+    let target = nearest;
+    if(onKnob && min === max) target = "either";
+    else if(!onKnob && price > min && price < max) target = "bar";
+    else if(!onKnob)
     {
-        control.value = control === min ? max.value : min.value;
+        // pressed outside the range: bring the closest knob here
+        target = price < min ? "min" : "max";
+        moveKnob(target, price);
+        ({ min, max } = getPriceRange());
     }
 
-    document.getElementById(`${control.id}-display`).innerText = control.value;
+    priceDrag = { target, nearest, onKnob, price, min, max, pixelsPerDollar, startX: event.clientX, moved: false };
+    slider.setPointerCapture(event.pointerId);
 }
 
-// remembers where a press on a price slider began, to tell a click from a drag
-const sliderClick = { startX: 0, startValue: 0, clicked: false };
-
-function startSliderClick(event)
+function movePriceDrag(event)
 {
-    sliderClick.startX = event.clientX;
-    sliderClick.startValue = event.target.value;
-    sliderClick.clicked = false;
-}
+    if(!priceDrag) return;
 
-function endSliderClick(event)
-{
-    sliderClick.clicked = Math.abs(event.clientX - sliderClick.startX) < 4;
-}
+    const distance = event.clientX - priceDrag.startX;
+    if(!priceDrag.moved && Math.abs(distance) < 4) return; // still a click
+    priceDrag.moved = true;
 
-// clicking on or right beside a $25 line lands exactly on it; dragging still stops on any dollar
-function snapToMark(control)
-{
-    const mark = Math.round(control.value / 25) * 25;
+    // both knobs on the same price: the direction decides which one moves
+    if(priceDrag.target === "either") priceDrag.target = distance < 0 ? "min" : "max";
 
-    if(sliderClick.clicked && control.value != sliderClick.startValue && Math.abs(control.value - mark) <= 4)
+    const { target, min, max, pixelsPerDollar } = priceDrag;
+    let change = Math.round(distance / pixelsPerDollar);
+
+    if(target === "bar")
     {
-        control.value = mark;
-        slidePrice(control);
+        // the whole range moves and keeps its width, stopping at either end
+        change = Math.min(Math.max(change, -min), PRICE_LIMIT - max);
+        showPriceRange(min + change, max + change);
+    }
+    else
+    {
+        moveKnob(target, priceDrag[target] + change);
+    }
+}
+
+function endPriceDrag(event)
+{
+    if(!priceDrag) return;
+
+    const { target, nearest, onKnob, price, moved } = priceDrag;
+    priceDrag = null;
+
+    // a click (not a drag) moves the closest knob there, landing exactly on a $25 line if it's beside one
+    if(!moved && !onKnob && event.type === "pointerup")
+    {
+        const mark = Math.round(price / PRICE_MARK) * PRICE_MARK;
+        moveKnob(target === "bar" ? nearest : target, Math.abs(price - mark) <= 4 ? mark : price);
     }
 
-    sliderClick.clicked = false;
+    if(target === "min" || target === "max")
+    {
+        document.getElementById(`${target}-price`).focus({ preventScroll: true });
+    }
+
+    setPriceRange();
 }
 
-function setMinPrice(control)
+// applies the chosen range to the product list
+function setPriceRange()
 {
-    // const slider = document.getElementById("min-price");
-    const label = document.getElementById("min-price-display")
-    label.innerText = control.value;
+    const { min, max } = getPriceRange();
 
-    const value = control.value != 0 ? control.value : "";
-    productService.addMinPriceFilter(value)
+    productService.addMinPriceFilter(min);
+    productService.addMaxPriceFilter(max !== PRICE_LIMIT ? max : "");
     productService.search();
-
-}
-
-function setMaxPrice(control)
-{
-    // const slider = document.getElementById("min-price");
-    const label = document.getElementById("max-price-display")
-    label.innerText = control.value;
-
-    const value = control.value != 300 ? control.value : "";
-    productService.addMaxPriceFilter(value)
-    productService.search();
-
 }
 
 function setFreeOnly(control)

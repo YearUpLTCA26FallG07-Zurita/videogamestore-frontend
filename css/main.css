@@ -78,11 +78,19 @@ main #min-price .slider-selection {
     background: #BABABA;
 }
 
-/* price sliders: the bar and a line every $25 are drawn behind the handle */
+/* price range slider, back to front: track, bar between the knobs, a line every $25, knobs.
+   a knob is 1rem wide, so its center travels from .5rem to 100% - .5rem */
 .price-slider
 {
+    --from: 0;
+    --to: 1;
+
     position: relative;
     height: 1.5rem;
+    margin-bottom: .5rem;
+    cursor: pointer;
+    user-select: none;
+    touch-action: pan-y;
 }
 
 .price-slider::before,
@@ -103,9 +111,26 @@ main #min-price .slider-selection {
     background: #b9bec1;
 }
 
-/* the handle is 1rem wide, so its center travels from .5rem to 100% - .5rem */
+.price-slider .price-range
+{
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    bottom: 0;
+    left: calc(.5rem + (100% - 1rem) * var(--from));
+    right: calc(.5rem + (100% - 1rem) * (1 - var(--to)));
+    background: linear-gradient(#7f9dbb, #7f9dbb) center / 100% .5rem no-repeat;
+    cursor: grab;
+}
+
+.price-slider:active .price-range
+{
+    cursor: grabbing;
+}
+
 .price-slider::after
 {
+    z-index: 2;
     top: .2rem;
     bottom: .2rem;
     left: calc(.5rem - 1px);
@@ -113,10 +138,14 @@ main #min-price .slider-selection {
     background: linear-gradient(to right, #555 2px, transparent 2px) 0 0 / calc((100% - 2px) / 12) 100% repeat-x;
 }
 
+/* the slider handles the mouse and touch; the inputs draw the knobs and handle the keyboard */
 .price-slider .form-range
 {
-    position: relative;
-    z-index: 1;
+    position: absolute;
+    z-index: 3;
+    top: 0;
+    left: 0;
+    pointer-events: none;
 }
 
 .price-slider .form-range::-webkit-slider-runnable-track
@@ -127,6 +156,18 @@ main #min-price .slider-selection {
 .price-slider .form-range::-moz-range-track
 {
     background: transparent;
+}
+
+/* locked while the Free switch is on */
+.price-slider:has(:disabled),
+.price-slider:has(:disabled) .price-range
+{
+    cursor: default;
+}
+
+.price-slider:has(:disabled) .price-range
+{
+    background-image: linear-gradient(#a3a9ad, #a3a9ad);
 }
 
 main > .content
