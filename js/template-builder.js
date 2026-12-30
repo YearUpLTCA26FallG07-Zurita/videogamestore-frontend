@@ -26,7 +26,7 @@ class TemplateBuilder
         document.getElementById(target).innerHTML = "";
     }
 
-    append(templateName, value, target)
+    append(templateName, value, target, allowRepeats = false)
     {
         axios.get(`templates/${templateName}.html`)
              .then(response => {
@@ -37,13 +37,18 @@ class TemplateBuilder
 
                      const element = this.createElementFromHTML(html);
                      const parent = document.getElementById(target);
+
+                     // don't repeat a message that is still on the screen, unless it's allowed to
+                     const text = element.textContent.trim();
+                     if(target == "errors" && !allowRepeats && [...parent.children].some(e => e.textContent.trim() === text)) return;
+
                      parent.appendChild(element);
 
                      if(target == "errors")
                      {
-                         setTimeout(() => {
-                             parent.removeChild(element);
-                         }, 3000);
+                         // fade out after 5 seconds, then remove it (it may already have been closed with the X)
+                         setTimeout(() => element.classList.add("leaving"), 5000);
+                         setTimeout(() => element.remove(), 5600);
                      }
                  }
                  catch(e)

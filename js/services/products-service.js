@@ -4,6 +4,9 @@ class ProductService {
 
     photos = [];
     sortByPrice = false;
+    sortBy = "";
+    sortDescending = false;
+    searchCount = 0;
 
 
     filter = {
@@ -94,7 +97,37 @@ class ProductService {
         this.filter.subCategory = undefined;
     }
 
-    // true: most expensive first, false: the order the store sends
+    // the shopper's choice in Sort By: "name", "category", "price", or "" for no preference
+    setSort(sortBy, descending)
+    {
+        this.sortBy = sortBy;
+        this.sortDescending = descending;
+    }
+
+    sortProducts(products)
+    {
+        // with no preference, choosing a price range still puts the most expensive first
+        const sortBy = this.sortBy || (this.sortByPrice ? "price" : "");
+        const descending = this.sortBy ? this.sortDescending : true;
+
+        if(!sortBy) return;
+
+        // products only have a category id, so the names come from the Category list
+        const categoryNames = {};
+        document.querySelectorAll("#category-select option").forEach(o => categoryNames[o.value] = o.text);
+
+        const compareNames = (a, b) => a.name.localeCompare(b.name, undefined, { numeric: true });
+        const compare = {
+            name: compareNames,
+            category: (a, b) => (categoryNames[a.categoryId] ?? "").localeCompare(categoryNames[b.categoryId] ?? ""),
+            price: (a, b) => a.price - b.price
+        }[sortBy];
+
+        // products that tie are listed by name
+        products.sort((a, b) => (descending ? compare(b, a) : compare(a, b)) || compareNames(a, b));
+    }
+
+    // used when a price range is chosen and Sort By has no preference
     setSortByPrice(sortByPrice)
     {
         this.sortByPrice = sortByPrice;
@@ -108,21 +141,24 @@ class ProductService {
         this.clearSubcategoryFilter();
         this.setFreeOnlyFilter(false);
         this.setSortByPrice(false);
+        this.setSort("", false);
     }
 
     search()
     {
         const url = `${config.baseUrl}/products${this.filter.queryString()}`;
 
+        const searchNumber = ++this.searchCount;
+
         axios.get(url)
              .then(response => {
+                 // a newer search has started, so this answer is out of date
+                 if(searchNumber !== this.searchCount) return;
+
                  let data = {};
                  data.products = response.data;
 
-                 if(this.sortByPrice)
-                 {
-                     data.products.sort((a, b) => b.price - a.price);
-                 }
+                 this.sortProducts(data.products);
 
                  data.products.forEach(product => {
                      if(!this.hasPhoto(product.imageUrl))

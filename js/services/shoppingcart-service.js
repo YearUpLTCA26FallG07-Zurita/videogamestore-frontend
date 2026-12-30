@@ -18,6 +18,14 @@ class ShoppingCartService {
 
                 this.updateCartDisplay()
 
+                // one confirmation for every click
+                const item = response.data.items[productId];
+                const data = {
+                    message: `${item.product.name} was added to your cart.`
+                };
+
+                templateBuilder.append("cart-message", data, "errors", true)
+
             })
             .catch(error => {
 
@@ -166,6 +174,12 @@ class ShoppingCartService {
 
                  this.updateCartDisplay()
                  this.loadCartPage()
+
+                 const data = {
+                     message: "Your cart was cleared."
+                 };
+
+                 templateBuilder.append("cart-message", data, "errors", true)
 
              })
              .catch(error => {

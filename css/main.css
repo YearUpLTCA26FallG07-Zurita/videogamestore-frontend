@@ -7,14 +7,16 @@ header
     height: 10vh;
 
     padding: 5px 15px;
-    border-bottom: solid 1px #00ff41;
-    box-shadow: 5px 2px #00ff41;
-    background: linear-gradient(135deg, #0a0a0a, #1a1a1a);
+    border-bottom: solid 1px #00C6FF;
+    box-shadow: 5px 2px #00C6FF;
+    background: #0a0a0a url("../images/covers/banner.png") center / cover no-repeat;
 }
 
 header img
 {
     height: 100%;
+    /* follows the shape of the letters, not the image box */
+    filter: drop-shadow(3px 4px 3px rgba(0, 0, 0, .9));
 }
 
 header div{
@@ -37,15 +39,23 @@ header a {
 }
 
 header a:hover {
-    color: #00ff41;
+    color: #FF8859;
 }
 
 header {
     color: #ffffff;
 }
 
+header .logo
+{
+    height: 100%;
+}
+
 header .cart
 {
+    display: flex;
+    align-items: flex-end;
+    height: 100%;
     font-size: x-large;
     padding-left: 10px;
     padding-right: 10px;
@@ -164,7 +174,7 @@ main > .content
     grid-template-columns: 1fr 1fr 1fr;
     width: 100%;
     height: 87vh;
-    overflow: scroll;
+    overflow: auto;
 }
 
 main > .content-form
@@ -234,7 +244,7 @@ main > .content-form .cart-item
 .product .price
 {
     font-weight: 900;
-    color: #00ff41;
+    color: #00C6FF;
 }
 
 .modal-body img
@@ -245,6 +255,19 @@ main > .content-form .cart-item
 .product > .add-button
 {
     display: flex;
+}
+
+.product > .add-button .btn
+{
+    color: #212529;
+    --bs-btn-bg: #FF8859;
+    --bs-btn-border-color: #FF8859;
+    /* a little darker when pointed at or pressed */
+    --bs-btn-hover-bg: #f27440;
+    --bs-btn-hover-border-color: #f27440;
+    --bs-btn-active-bg: #e0632f;
+    --bs-btn-active-border-color: #e0632f;
+    --bs-btn-focus-shadow-rgb: 255, 136, 89;
 }
 
 .visible
@@ -275,18 +298,57 @@ main > .content-form .cart-item
     width: 50vw;
 }
 
+/* messages: the first one stops in the center of the header, any others stack under it */
 #errors
 {
-    position: absolute;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1100;
     display: flex;
     flex-direction: column;
-    align-items: flex-end;
-    width: 100vw;
-    padding-top: 5px;
-    opacity: 90%;
+    justify-content: center;
+    align-items: center;
+    min-height: 10vh;
+    pointer-events: none; /* the header links beside a message still work */
 }
-#errors > div{
-    width: 33vw;
+
+#errors > div
+{
+    max-width: 90vw;
+    pointer-events: auto;
+    animation: message-drop .45s ease-out;
+    transition: opacity .6s;
+}
+
+#errors > div.leaving
+{
+    opacity: 0;
+}
+
+/* cart confirmations: each new message lands on top of the one before it */
+#errors > .cart-message
+{
+    position: absolute;
+    top: 5vh;
+    translate: 0 -50%;
+    margin: 0 !important;
+    white-space: nowrap;
+    background: #76E276;
+    border-color: #4fbf4f;
+    color: #212529;
+}
+
+/* the theme's X is white, which is hard to see on light green */
+#errors > .cart-message .btn-close
+{
+    filter: invert(1);
+}
+
+@keyframes message-drop
+{
+    from { transform: translateY(-10vh); opacity: 0; }
 }
 
 .alert
@@ -294,3 +356,66 @@ main > .content-form .cart-item
     margin-bottom: 2px !important;
 }
 
+/* dark mode button in the header */
+.theme-toggle
+{
+    margin-right: 20px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    white-space: nowrap;
+}
+
+.theme-toggle:hover
+{
+    color: #FF8859;
+}
+
+[data-bs-theme=light] .when-dark,
+[data-bs-theme=dark] .when-light
+{
+    display: none;
+}
+
+/* dark mode: Bootstrap changes its own colors, these are the ones set in this file */
+[data-bs-theme=dark]
+{
+    --bs-body-color: #dee2e6;
+    --bs-body-color-rgb: 222, 226, 230;
+}
+
+[data-bs-theme=dark] .product
+{
+    background: #2b3035;
+}
+
+[data-bs-theme=dark] .product,
+[data-bs-theme=dark] .product .photo > img,
+[data-bs-theme=dark] .content-form .photo img,
+[data-bs-theme=dark] main > .content-form .cart-header,
+[data-bs-theme=dark] main > .content-form .cart-item
+{
+    border-color: #495057;
+}
+
+[data-bs-theme=dark] .content-form .cart-total
+{
+    color: #ff8a8a;
+}
+
+[data-bs-theme=dark] .price-slider::before
+{
+    background: #495057;
+}
+
+[data-bs-theme=dark] .price-slider::after
+{
+    background-image: linear-gradient(to right, #adb5bd 2px, transparent 2px);
+}
+
+/* the theme turns this icon black in dark mode, which hides it */
+[data-bs-theme=dark] .btn-close
+{
+    filter: none;
+}

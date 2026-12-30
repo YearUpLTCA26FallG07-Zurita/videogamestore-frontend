@@ -26,7 +26,8 @@
     <div id="custom-price" class="mb-3 hidden">
         <div class="form-label">Custom Range: $ <span id="min-price-display">0</span> - $ <span id="max-price-display">300</span></div>
         <div class="price-slider" onpointerdown="startPriceDrag(event)" onpointermove="movePriceDrag(event)"
-             onpointerup="endPriceDrag(event)" onpointercancel="endPriceDrag(event)">
+             onpointerup="endPriceDrag(event)" onpointercancel="endPriceDrag(event)"
+             ondblclick="resetPriceRange()" title="Double-click to reset">
             <div class="price-range"></div>
             <input type="range" class="form-range" id="min-price" min="0" max="300" step="1" value="0"
                    aria-label="Minimum price" oninput="slidePrice(this)" onchange="setPriceRange()">
@@ -60,6 +61,29 @@
             <option>Accessory</option>
         </select>
         <label for="subcategory-select">Genre</label>
+    </div>
+
+    <h3>Sort</h3>
+
+    <div class="form-floating mb-3">
+        <select name="" id="sort-select" class="form-select"
+                onchange="setSort()"
+        >
+            <option value="">No preference</option>
+            <option value="name">Name</option>
+            <option value="category">Category</option>
+            <option value="price">Price</option>
+        </select>
+        <label for="sort-select">Sort By</label>
+    </div>
+    <div class="form-floating mb-3">
+        <select name="" id="sort-order-select" class="form-select" disabled
+                onchange="setSort()"
+        >
+            <option value="ascending">Ascending (Low to High)</option>
+            <option value="descending">Descending (High to Low)</option>
+        </select>
+        <label for="sort-order-select">Order</label>
     </div>
 
 </div>

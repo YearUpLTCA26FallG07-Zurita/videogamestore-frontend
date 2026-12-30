@@ -1,27 +1,35 @@
 
 {{#loggedin}}
 <div id="links">
-    <img src="./images/covers/logo.png" alt="Excelsior, to the beyond!">
-    <a href="#" onclick="loadHome()">Home</a>
-    <a href="#" onclick="editProfile()">Profile</a>
-    <a href="#" onclick="showCart()">View Cart</a>
+    <a class="logo" href="#" onclick="loadHome();return false;" title="Home">
+        <img src="./images/covers/logo.png" alt="Excelsior, to the beyond!">
+    </a>
 </div>
 
 <div>
-    Welcome&nbsp;<span style="font-weight: bold">{{username}}</span>&nbsp;|&nbsp;<a href="#" onclick="userService.logout();return false;">logout</a>
-    <div class="cart" onclick="showCart()">
+    <button type="button" class="theme-toggle" onclick="toggleTheme()">
+        <span class="when-light"><i class="fa-solid fa-moon"></i> Dark mode</span>
+        <span class="when-dark"><i class="fa-solid fa-sun"></i> Light mode</span>
+    </button>
+    Welcome&nbsp;<a href="#" onclick="editProfile();return false;" title="Profile" style="font-weight: bold">{{username}}</a>&nbsp;|&nbsp;<a href="#" onclick="userService.logout();return false;">logout</a>
+    <a class="cart" href="#" onclick="showCart();return false;" title="View cart">
         <i class="fa-solid fa-cart-shopping"></i>
         <div id="cart-items">0</div>
-    </div>
+    </a>
 </div>
 {{/loggedin}}
 {{#loggedout}}
 <div id="links">
-    <img src="./images/covers/logo.png" alt="Excelsior, to the beyond!">
-    <a href="#" onclick="loadHome()">Home</a>
+    <a class="logo" href="#" onclick="loadHome();return false;" title="Home">
+        <img src="./images/covers/logo.png" alt="Excelsior, to the beyond!">
+    </a>
 </div>
 
 <div>
+    <button type="button" class="theme-toggle" onclick="toggleTheme()">
+        <span class="when-light"><i class="fa-solid fa-moon"></i> Dark mode</span>
+        <span class="when-dark"><i class="fa-solid fa-sun"></i> Light mode</span>
+    </button>
     <a href="#"  onclick="showLoginForm();return false;">login</a>
 </div>
 {{/loggedout}}
