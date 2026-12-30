@@ -80,7 +80,14 @@ function clearCart()
 function setCategory(control)
 {
     productService.addCategoryFilter(control.value);
-    productService.search();
+
+    // update the Genre list first, so a genre this category doesn't have is cleared before searching
+    categoryService.getGenres(control.value, genres => {
+        if(control.value != document.getElementById("category-select")?.value) return;
+
+        loadGenres(genres);
+        productService.search();
+    });
 
 }
 
