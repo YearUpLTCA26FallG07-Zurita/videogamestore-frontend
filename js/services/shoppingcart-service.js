@@ -102,6 +102,11 @@ class ShoppingCartService {
         this.cart.items.forEach(item => {
             this.buildItem(item, contentDiv)
         });
+
+        const totalDiv = document.createElement("h4");
+        totalDiv.classList.add("cart-total");
+        totalDiv.innerText = `Total: $${Number(this.cart.total).toFixed(2)}`;
+        contentDiv.appendChild(totalDiv);
     }
 
     buildItem(item, parent)
