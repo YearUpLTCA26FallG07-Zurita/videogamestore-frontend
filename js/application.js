@@ -247,6 +247,7 @@ function setPriceOption(control)
 
     document.getElementById("custom-price").classList.toggle("hidden", option !== "custom");
     productService.setFreeOnlyFilter(option === "free");
+    productService.setSortByPrice(option !== "");
 
     if(option === "custom")
     {
