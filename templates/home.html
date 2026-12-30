@@ -9,8 +9,22 @@
         </select>
         <label for="category-select">Category</label>
     </div>
-    <div>
-        <div class="form-label">Price Range: $ <span id="min-price-display">0</span> - $ <span id="max-price-display">300</span></div>
+    <div class="form-floating mb-3">
+        <select name="" id="price-select" class="form-select"
+                onchange="setPriceOption(this)"
+        >
+            <option value="">Show All</option>
+            <option value="free">Free</option>
+            <option value="10">Under $10</option>
+            <option value="50">Under $50</option>
+            <option value="150">Under $150</option>
+            <option value="300">Under $300</option>
+            <option value="custom">Custom</option>
+        </select>
+        <label for="price-select">Price Range</label>
+    </div>
+    <div id="custom-price" class="mb-3 hidden">
+        <div class="form-label">Custom Range: $ <span id="min-price-display">0</span> - $ <span id="max-price-display">300</span></div>
         <div class="price-slider" onpointerdown="startPriceDrag(event)" onpointermove="movePriceDrag(event)"
              onpointerup="endPriceDrag(event)" onpointercancel="endPriceDrag(event)">
             <div class="price-range"></div>
@@ -19,10 +33,6 @@
             <input type="range" class="form-range" id="max-price" min="0" max="300" step="1" value="300"
                    aria-label="Maximum price" oninput="slidePrice(this)" onchange="setPriceRange()">
         </div>
-    </div>
-    <div class="form-check form-switch mb-3">
-        <input type="checkbox" class="form-check-input" role="switch" id="free-only" onchange="setFreeOnly(this)">
-        <label for="free-only" class="form-check-label">Free</label>
     </div>
 
     <div class="form-floating mb-3">

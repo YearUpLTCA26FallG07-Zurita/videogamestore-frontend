@@ -158,18 +158,6 @@ main #min-price .slider-selection {
     background: transparent;
 }
 
-/* locked while the Free switch is on */
-.price-slider:has(:disabled),
-.price-slider:has(:disabled) .price-range
-{
-    cursor: default;
-}
-
-.price-slider:has(:disabled) .price-range
-{
-    background-image: linear-gradient(#a3a9ad, #a3a9ad);
-}
-
 main > .content
 {
     display: grid;

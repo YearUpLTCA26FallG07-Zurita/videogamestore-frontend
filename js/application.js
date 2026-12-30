@@ -155,7 +155,7 @@ function slidePrice(control)
 
 function startPriceDrag(event)
 {
-    if(event.button !== 0 || document.getElementById("min-price").disabled) return;
+    if(event.button !== 0) return;
 
     const slider = event.currentTarget;
     const box = slider.getBoundingClientRect();
@@ -240,13 +240,27 @@ function setPriceRange()
     productService.search();
 }
 
-function setFreeOnly(control)
+// the Price Range list: "Custom" shows the slider, every other option sets the price for you
+function setPriceOption(control)
 {
-    // the price sliders don't apply while only free games are showing
-    document.getElementById("min-price").disabled = control.checked;
-    document.getElementById("max-price").disabled = control.checked;
+    const option = control.value;
 
-    productService.setFreeOnlyFilter(control.checked);
+    document.getElementById("custom-price").classList.toggle("hidden", option !== "custom");
+    productService.setFreeOnlyFilter(option === "free");
+
+    if(option === "custom")
+    {
+        setPriceRange();
+        return;
+    }
+
+    // keep the slider in step, so "Custom" starts from the last option chosen
+    const limit = Number(option) || PRICE_LIMIT;
+    showPriceRange(0, limit);
+
+    // the store includes the maximum price in its results, so "Under $50" asks for up to $49.99
+    productService.clearMinPriceFilter();
+    productService.addMaxPriceFilter(Number(option) ? (limit - 0.01).toFixed(2) : "");
     productService.search();
 }
 
