@@ -30,10 +30,14 @@ function showImageDetailForm(product, imageUrl)
 
 function loadHome()
 {
-    templateBuilder.build('home',{},'main')
+    // the filter controls start fresh on this page, so the saved filters must too
+    productService.clearFilters();
 
-    productService.search();
-    categoryService.getAllCategories(loadCategories);
+    // wait for the page layout, so the products and categories have somewhere to go
+    templateBuilder.build('home', {}, 'main', () => {
+        productService.search();
+        categoryService.getAllCategories(loadCategories);
+    });
 }
 
 function editProfile()
@@ -80,7 +84,14 @@ function clearCart()
 function setCategory(control)
 {
     productService.addCategoryFilter(control.value);
-    productService.search();
+
+    // update the Genre list first, so a genre this category doesn't have is cleared before searching
+    categoryService.getGenres(control.value, genres => {
+        if(control.value != document.getElementById("category-select")?.value) return;
+
+        loadGenres(genres);
+        productService.search();
+    });
 
 }
 
@@ -89,6 +100,50 @@ function setSubcategory(control)
     productService.addSubcategoryFilter(control.value);
     productService.search();
 
+}
+
+// runs on every $1 step while a price slider is moving
+function slidePrice(control)
+{
+    const min = document.getElementById("min-price");
+    const max = document.getElementById("max-price");
+
+    // the two sliders can meet, but not cross
+    if(Number(min.value) > Number(max.value))
+    {
+        control.value = control === min ? max.value : min.value;
+    }
+
+    document.getElementById(`${control.id}-display`).innerText = control.value;
+}
+
+// remembers where a press on a price slider began, to tell a click from a drag
+const sliderClick = { startX: 0, startValue: 0, clicked: false };
+
+function startSliderClick(event)
+{
+    sliderClick.startX = event.clientX;
+    sliderClick.startValue = event.target.value;
+    sliderClick.clicked = false;
+}
+
+function endSliderClick(event)
+{
+    sliderClick.clicked = Math.abs(event.clientX - sliderClick.startX) < 4;
+}
+
+// clicking on or right beside a $25 line lands exactly on it; dragging still stops on any dollar
+function snapToMark(control)
+{
+    const mark = Math.round(control.value / 25) * 25;
+
+    if(sliderClick.clicked && control.value != sliderClick.startValue && Math.abs(control.value - mark) <= 4)
+    {
+        control.value = mark;
+        slidePrice(control);
+    }
+
+    sliderClick.clicked = false;
 }
 
 function setMinPrice(control)
@@ -109,10 +164,20 @@ function setMaxPrice(control)
     const label = document.getElementById("max-price-display")
     label.innerText = control.value;
 
-    const value = control.value != 200 ? control.value : "";
+    const value = control.value != 300 ? control.value : "";
     productService.addMaxPriceFilter(value)
     productService.search();
 
+}
+
+function setFreeOnly(control)
+{
+    // the price sliders don't apply while only free games are showing
+    document.getElementById("min-price").disabled = control.checked;
+    document.getElementById("max-price").disabled = control.checked;
+
+    productService.setFreeOnlyFilter(control.checked);
+    productService.search();
 }
 
 function closeError(control)

@@ -10,18 +10,19 @@ class ProductService {
         minPrice: undefined,
         maxPrice: undefined,
         subCategory: undefined,
+        freeOnly: false,
         queryString: () => {
             let qs = "";
             if(this.filter.cat){ qs = `cat=${this.filter.cat}`; }
-            if(this.filter.minPrice)
+            if(this.filter.minPrice && !this.filter.freeOnly)
             {
                 const minP = `minPrice=${this.filter.minPrice}`;
                 if(qs.length>0) {   qs += `&${minP}`; }
                 else { qs = minP; }
             }
-            if(this.filter.maxPrice)
+            if(this.filter.maxPrice || this.filter.freeOnly)
             {
-                const maxP = `maxPrice=${this.filter.maxPrice}`;
+                const maxP = `maxPrice=${this.filter.freeOnly ? 0 : this.filter.maxPrice}`;
                 if(qs.length>0) {   qs += `&${maxP}`; }
                 else { qs = maxP; }
             }
@@ -70,6 +71,11 @@ class ProductService {
         else this.filter.subCategory = subCategory;
     }
 
+    setFreeOnlyFilter(freeOnly)
+    {
+        this.filter.freeOnly = freeOnly;
+    }
+
     clearCategoryFilter()
     {
         this.filter.cat = undefined;
@@ -85,6 +91,15 @@ class ProductService {
     clearSubcategoryFilter()
     {
         this.filter.subCategory = undefined;
+    }
+
+    clearFilters()
+    {
+        this.clearCategoryFilter();
+        this.clearMinPriceFilter();
+        this.clearMaxPriceFilter();
+        this.clearSubcategoryFilter();
+        this.setFreeOnlyFilter(false);
     }
 
     search()
