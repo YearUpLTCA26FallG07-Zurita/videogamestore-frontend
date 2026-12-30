@@ -8,6 +8,10 @@
 </div>
 
 <div>
+    <button type="button" class="theme-toggle" onclick="toggleTheme()">
+        <span class="when-light"><i class="fa-solid fa-moon"></i> Dark mode</span>
+        <span class="when-dark"><i class="fa-solid fa-sun"></i> Light mode</span>
+    </button>
     Welcome&nbsp;<span style="font-weight: bold">{{username}}</span>&nbsp;|&nbsp;<a href="#" onclick="userService.logout();return false;">logout</a>
     <div class="cart" onclick="showCart()">
         <i class="fa-solid fa-cart-shopping"></i>
@@ -22,6 +26,10 @@
 </div>
 
 <div>
+    <button type="button" class="theme-toggle" onclick="toggleTheme()">
+        <span class="when-light"><i class="fa-solid fa-moon"></i> Dark mode</span>
+        <span class="when-dark"><i class="fa-solid fa-sun"></i> Light mode</span>
+    </button>
     <a href="#"  onclick="showLoginForm();return false;">login</a>
 </div>
 {{/loggedout}}
