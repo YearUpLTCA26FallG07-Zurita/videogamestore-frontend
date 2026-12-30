@@ -39,7 +39,7 @@ header a {
 }
 
 header a:hover {
-    color: #00ff41;
+    color: #FF8859;
 }
 
 header {
@@ -322,7 +322,7 @@ main > .content-form .cart-item
 
 .theme-toggle:hover
 {
-    color: #00ff41;
+    color: #FF8859;
 }
 
 [data-bs-theme=light] .when-dark,
