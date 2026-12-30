@@ -327,6 +327,25 @@ main > .content-form .cart-item
     opacity: 0;
 }
 
+/* cart confirmations: each new message lands on top of the one before it */
+#errors > .cart-message
+{
+    position: absolute;
+    top: 5vh;
+    translate: 0 -50%;
+    margin: 0 !important;
+    white-space: nowrap;
+    background: #76E276;
+    border-color: #4fbf4f;
+    color: #212529;
+}
+
+/* the theme's X is white, which is hard to see on light green */
+#errors > .cart-message .btn-close
+{
+    filter: invert(1);
+}
+
 @keyframes message-drop
 {
     from { transform: translateY(-10vh); opacity: 0; }
