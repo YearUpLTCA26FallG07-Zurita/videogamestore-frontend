@@ -46,8 +46,16 @@ header {
     color: #ffffff;
 }
 
+header .logo
+{
+    height: 100%;
+}
+
 header .cart
 {
+    display: flex;
+    align-items: flex-end;
+    height: 100%;
     font-size: x-large;
     padding-left: 10px;
     padding-right: 10px;
