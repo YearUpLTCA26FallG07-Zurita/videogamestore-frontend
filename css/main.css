@@ -414,6 +414,12 @@ main > .content-form .cart-item
     background-image: linear-gradient(to right, #adb5bd 2px, transparent 2px);
 }
 
+/* the theme's X is too pale to see on a white popup */
+[data-bs-theme=light] .modal .btn-close
+{
+    filter: brightness(0);
+}
+
 /* the theme turns this icon black in dark mode, which hides it */
 [data-bs-theme=dark] .btn-close
 {

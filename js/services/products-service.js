@@ -24,7 +24,7 @@ class ProductService {
                 if(qs.length>0) {   qs += `&${minP}`; }
                 else { qs = minP; }
             }
-            if(this.filter.maxPrice || this.filter.freeOnly)
+            if(this.filter.maxPrice !== undefined || this.filter.freeOnly)
             {
                 const maxP = `maxPrice=${this.filter.freeOnly ? 0 : this.filter.maxPrice}`;
                 if(qs.length>0) {   qs += `&${maxP}`; }
@@ -66,7 +66,8 @@ class ProductService {
     }
     addMaxPriceFilter(price)
     {
-        if(price == 0 || price == "") this.clearMaxPriceFilter();
+        // 0 is a real maximum: it shows only free products
+        if(price === "") this.clearMaxPriceFilter();
         else this.filter.maxPrice = price;
     }
     addSubcategoryFilter(subCategory)
