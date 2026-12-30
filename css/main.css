@@ -7,14 +7,16 @@ header
     height: 10vh;
 
     padding: 5px 15px;
-    border-bottom: solid 1px #00ff41;
-    box-shadow: 5px 2px #00ff41;
-    background: linear-gradient(135deg, #0a0a0a, #1a1a1a);
+    border-bottom: solid 1px #00C6FF;
+    box-shadow: 5px 2px #00C6FF;
+    background: #0a0a0a url("../images/covers/banner.png") center / cover no-repeat;
 }
 
 header img
 {
     height: 100%;
+    /* follows the shape of the letters, not the image box */
+    filter: drop-shadow(3px 4px 3px rgba(0, 0, 0, .9));
 }
 
 header div{
