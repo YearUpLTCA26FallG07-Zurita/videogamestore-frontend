@@ -230,6 +230,13 @@ function endPriceDrag(event)
     setPriceRange();
 }
 
+// double-clicking the slider goes back to the full range
+function resetPriceRange()
+{
+    showPriceRange(0, PRICE_LIMIT);
+    setPriceRange();
+}
+
 // applies the chosen range to the product list
 function setPriceRange()
 {
@@ -262,6 +269,18 @@ function setPriceOption(control)
     // the store includes the maximum price in its results, so "Under $50" asks for up to $49.99
     productService.clearMinPriceFilter();
     productService.addMaxPriceFilter(Number(option) ? (limit - 0.01).toFixed(2) : "");
+    productService.search();
+}
+
+// the Sort By and Order lists; Order only matters once something is chosen in Sort By
+function setSort()
+{
+    const sortBy = document.getElementById("sort-select").value;
+    const order = document.getElementById("sort-order-select");
+
+    order.disabled = sortBy === "";
+
+    productService.setSort(sortBy, order.value === "descending");
     productService.search();
 }
 
