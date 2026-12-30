@@ -251,6 +251,9 @@ main > .content-form .cart-item
 
 .product > .add-button .btn
 {
+    --bs-btn-color: #212529;
+    --bs-btn-hover-color: #212529;
+    --bs-btn-active-color: #212529;
     --bs-btn-bg: #FF8859;
     --bs-btn-border-color: #FF8859;
     /* a little darker when pointed at or pressed */
