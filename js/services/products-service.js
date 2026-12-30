@@ -3,6 +3,7 @@ let productService;
 class ProductService {
 
     photos = [];
+    sortByPrice = false;
 
 
     filter = {
@@ -93,6 +94,12 @@ class ProductService {
         this.filter.subCategory = undefined;
     }
 
+    // true: most expensive first, false: the order the store sends
+    setSortByPrice(sortByPrice)
+    {
+        this.sortByPrice = sortByPrice;
+    }
+
     clearFilters()
     {
         this.clearCategoryFilter();
@@ -100,6 +107,7 @@ class ProductService {
         this.clearMaxPriceFilter();
         this.clearSubcategoryFilter();
         this.setFreeOnlyFilter(false);
+        this.setSortByPrice(false);
     }
 
     search()
@@ -110,6 +118,11 @@ class ProductService {
              .then(response => {
                  let data = {};
                  data.products = response.data;
+
+                 if(this.sortByPrice)
+                 {
+                     data.products.sort((a, b) => b.price - a.price);
+                 }
 
                  data.products.forEach(product => {
                      if(!this.hasPhoto(product.imageUrl))

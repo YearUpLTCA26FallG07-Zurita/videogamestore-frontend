@@ -35,10 +35,10 @@ function loadGenres(genres)
         ];
     }
 
-    select.length = 1; // keep "Show All"
+    select.length = 1; // keep "No preference"
     visible.forEach(g => select.add(new Option(g, g)));
 
-    // keep the chosen genre if it's still in the list, otherwise go back to "Show All"
+    // keep the chosen genre if it's still in the list, otherwise go back to "No preference"
     select.value = visible.includes(selected) ? selected : "";
     productService.addSubcategoryFilter(select.value);
 }
