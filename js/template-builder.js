@@ -46,9 +46,11 @@ class TemplateBuilder
 
                      if(target == "errors")
                      {
-                         // fade out after 5 seconds, then remove it (it may already have been closed with the X)
-                         setTimeout(() => element.classList.add("leaving"), 5000);
-                         setTimeout(() => element.remove(), 5600);
+                         // errors stay for 5 seconds and confirmations for 3, then fade out
+                         // (it may already have been closed with the X)
+                         const time = templateName === "error" ? 5000 : 3000;
+                         setTimeout(() => element.classList.add("leaving"), time);
+                         setTimeout(() => element.remove(), time + 600);
                      }
                  }
                  catch(e)

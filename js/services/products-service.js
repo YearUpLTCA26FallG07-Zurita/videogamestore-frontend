@@ -5,7 +5,7 @@ class ProductService {
     photos = [];
     sortByPrice = false;
     sortBy = "";
-    sortDescending = false;
+    sortOrder = "";
     searchCount = 0;
 
 
@@ -24,7 +24,7 @@ class ProductService {
                 if(qs.length>0) {   qs += `&${minP}`; }
                 else { qs = minP; }
             }
-            if(this.filter.maxPrice || this.filter.freeOnly)
+            if(this.filter.maxPrice !== undefined || this.filter.freeOnly)
             {
                 const maxP = `maxPrice=${this.filter.freeOnly ? 0 : this.filter.maxPrice}`;
                 if(qs.length>0) {   qs += `&${maxP}`; }
@@ -66,7 +66,8 @@ class ProductService {
     }
     addMaxPriceFilter(price)
     {
-        if(price == 0 || price == "") this.clearMaxPriceFilter();
+        // 0 is a real maximum: it shows only free products
+        if(price === "") this.clearMaxPriceFilter();
         else this.filter.maxPrice = price;
     }
     addSubcategoryFilter(subCategory)
@@ -97,18 +98,21 @@ class ProductService {
         this.filter.subCategory = undefined;
     }
 
-    // the shopper's choice in Sort By: "name", "category", "price", or "" for no preference
-    setSort(sortBy, descending)
+    // the shopper's choices, "" for no preference
+    // sortBy: "name", "category" or "price"; order: "ascending" or "descending"
+    setSort(sortBy, order)
     {
         this.sortBy = sortBy;
-        this.sortDescending = descending;
+        this.sortOrder = order;
     }
 
     sortProducts(products)
     {
-        // with no preference, choosing a price range still puts the most expensive first
-        const sortBy = this.sortBy || (this.sortByPrice ? "price" : "");
-        const descending = this.sortBy ? this.sortDescending : true;
+        // with no preference in Sort By, choosing an order or a price range sorts by price
+        const sortBy = this.sortBy || (this.sortOrder || this.sortByPrice ? "price" : "");
+
+        // with no preference in Order, a price range puts the most expensive first
+        const descending = this.sortOrder ? this.sortOrder === "descending" : !this.sortBy;
 
         if(!sortBy) return;
 
@@ -141,7 +145,7 @@ class ProductService {
         this.clearSubcategoryFilter();
         this.setFreeOnlyFilter(false);
         this.setSortByPrice(false);
-        this.setSort("", false);
+        this.setSort("", "");
     }
 
     search()

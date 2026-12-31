@@ -83,11 +83,15 @@ function clearCart()
 
 function setCategory(control)
 {
-    productService.addCategoryFilter(control.value);
+    const category = control.value;
+
+    productService.addCategoryFilter(category);
+    updateSortOptions();
 
     // update the Genre list first, so a genre this category doesn't have is cleared before searching
-    categoryService.getGenres(control.value, genres => {
-        if(control.value != document.getElementById("category-select")?.value) return;
+    categoryService.getGenres(category, genres => {
+        // another category was picked while this one was loading
+        if(category !== document.getElementById("category-select")?.value) return;
 
         loadGenres(genres);
         productService.search();
@@ -107,6 +111,8 @@ function setSubcategory(control)
 const PRICE_LIMIT = 300;
 const PRICE_MARK = 25;
 const KNOB_SIZE = 16; // pixels, matches the 1rem knob in the CSS
+const MARK_PAUSE = 150; // milliseconds a knob rests on a $25 line as it passes
+const MARK_REACH = 4; // dollars; closer than this to a line counts as being on it
 
 // what is being dragged: "min", "max", "bar", or "either" when both knobs are on the same price
 let priceDrag = null;
@@ -178,7 +184,7 @@ function startPriceDrag(event)
         ({ min, max } = getPriceRange());
     }
 
-    priceDrag = { target, nearest, onKnob, price, min, max, pixelsPerDollar, startX: event.clientX, moved: false };
+    priceDrag = { target, nearest, onKnob, price, min, max, pixelsPerDollar, startX: event.clientX, moved: false, last: null, pause: null };
     slider.setPointerCapture(event.pointerId);
 }
 
@@ -204,13 +210,48 @@ function movePriceDrag(event)
     }
     else
     {
-        moveKnob(target, priceDrag[target] + change);
+        dragKnob(Math.min(Math.max(priceDrag[target] + change, 0), PRICE_LIMIT));
     }
+}
+
+// moves the dragged knob to a price, resting for a moment on each $25 line it passes
+function dragKnob(price)
+{
+    const drag = priceDrag;
+    const last = drag.last ?? drag[drag.target];
+    drag.last = price;
+
+    if(drag.pause) return; // resting on a line; finishPause catches up
+
+    const mark = price > last
+        ? Math.floor(price / PRICE_MARK) * PRICE_MARK
+        : Math.ceil(price / PRICE_MARK) * PRICE_MARK;
+    const passed = price > last ? mark > last : mark < last;
+
+    if(!passed)
+    {
+        moveKnob(drag.target, price);
+        return;
+    }
+
+    moveKnob(drag.target, mark);
+    drag.mark = mark;
+    drag.pause = setTimeout(() => finishPause(drag), MARK_PAUSE);
+}
+
+// the knob stays on the line if the pointer stopped beside it, otherwise it catches up
+function finishPause(drag)
+{
+    clearTimeout(drag.pause);
+    drag.pause = null;
+
+    if(Math.abs(drag.last - drag.mark) > MARK_REACH) moveKnob(drag.target, drag.last);
 }
 
 function endPriceDrag(event)
 {
     if(!priceDrag) return;
+    if(priceDrag.pause) finishPause(priceDrag);
 
     const { target, nearest, onKnob, price, moved } = priceDrag;
     priceDrag = null;
@@ -219,7 +260,7 @@ function endPriceDrag(event)
     if(!moved && !onKnob && event.type === "pointerup")
     {
         const mark = Math.round(price / PRICE_MARK) * PRICE_MARK;
-        moveKnob(target === "bar" ? nearest : target, Math.abs(price - mark) <= 4 ? mark : price);
+        moveKnob(target === "bar" ? nearest : target, Math.abs(price - mark) <= MARK_REACH ? mark : price);
     }
 
     if(target === "min" || target === "max")
@@ -272,16 +313,66 @@ function setPriceOption(control)
     productService.search();
 }
 
-// the Sort By and Order lists; Order only matters once something is chosen in Sort By
+// the Sort By and Order lists
 function setSort()
 {
     const sortBy = document.getElementById("sort-select").value;
-    const order = document.getElementById("sort-order-select");
+    const order = document.getElementById("sort-order-select").value;
 
-    order.disabled = sortBy === "";
-
-    productService.setSort(sortBy, order.value === "descending");
+    productService.setSort(sortBy, order);
     productService.search();
+}
+
+// sorting by category only makes sense while every category is showing
+function updateSortOptions()
+{
+    const select = document.getElementById("sort-select");
+    const option = select.querySelector("[value=category]");
+    const showsAll = document.getElementById("category-select").value === "0";
+
+    if(showsAll && !option)
+    {
+        select.add(new Option("Category", "category"), select.querySelector("[value=price]"));
+    }
+    else if(!showsAll && option)
+    {
+        if(select.value === "category") select.value = "";
+        option.remove();
+
+        productService.setSort(select.value, document.getElementById("sort-order-select").value);
+    }
+}
+
+// the Reset button: puts every filter back to normal and leaves the sorting alone
+function resetFilters()
+{
+    productService.clearFilters();
+
+    document.getElementById("category-select").value = "0";
+    document.getElementById("price-select").value = "";
+    document.getElementById("custom-price").classList.add("hidden");
+    showPriceRange(0, PRICE_LIMIT);
+
+    document.getElementById("subcategory-select").value = "";
+    loadGenres(null);
+
+    updateSortOptions();
+    setSort();
+}
+
+// ---- Jump to Top: the product list scrolls by itself, other pages scroll the whole window ----
+
+function updateJumpButton()
+{
+    const scrolled = window.scrollY + (document.getElementById("content")?.scrollTop ?? 0);
+
+    document.getElementById("jump-to-top").classList.toggle("hidden", scrolled < 100);
+}
+
+function jumpToTop()
+{
+    document.getElementById("content")?.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 function closeError(control)
@@ -292,6 +383,10 @@ function closeError(control)
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+
+    // "true" also catches scrolling inside the product list
+    document.addEventListener("scroll", updateJumpButton, true);
+    new MutationObserver(updateJumpButton).observe(document.getElementById("main"), { childList: true, subtree: true });
 
     loadHome();
 });

@@ -139,7 +139,8 @@ class UserService {
 
         this.setHeaderLogin();
 
-        productService.enableButtons();
+        // back to the homepage, which also hides the Add to Cart buttons
+        loadHome();
     }
 
 }
