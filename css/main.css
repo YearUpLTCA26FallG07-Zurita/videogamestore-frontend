@@ -81,7 +81,22 @@ main
 main > .filter-box
 {
     width: 350px;
-    padding: 15px;
+    max-height: 87vh;
+    overflow-y: auto; /* on short windows, so nothing is stuck behind the dark mode button */
+    padding: 15px 15px 65px;
+}
+
+.filter-title
+{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: .5rem;
+}
+
+.filter-title h3
+{
+    margin: 0;
 }
 
 main #min-price .slider-selection {
@@ -175,6 +190,7 @@ main > .content
     width: 100%;
     height: 87vh;
     overflow: auto;
+    padding-bottom: 65px; /* keeps the last row clear of the Jump to Top button */
 }
 
 main > .content-form
@@ -356,13 +372,17 @@ main > .content-form .cart-item
     margin-bottom: 2px !important;
 }
 
-/* dark mode button in the header */
+/* dark mode button, bottom left */
 .theme-toggle
 {
-    margin-right: 20px;
-    padding: 0;
-    border: 0;
-    background: none;
+    position: fixed;
+    left: 15px;
+    bottom: 15px;
+    z-index: 900;
+    padding: 8px 14px;
+    border: solid 1px #ccc;
+    border-radius: 5px;
+    background: var(--bs-body-bg);
     color: inherit;
     white-space: nowrap;
 }
@@ -370,6 +390,36 @@ main > .content-form .cart-item
 .theme-toggle:hover
 {
     color: #FF8859;
+}
+
+/* bottom right, clear of the scroll bar */
+#jump-to-top
+{
+    position: fixed;
+    right: 30px;
+    bottom: 15px;
+    z-index: 900;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 45px;
+    height: 45px;
+    border: 0;
+    border-radius: 5px;
+    background: #FF8859;
+}
+
+#jump-to-top:hover
+{
+    background: #f27440;
+}
+
+#jump-to-top .triangle
+{
+    width: 20px;
+    height: 16px;
+    background: #212529;
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
 }
 
 [data-bs-theme=light] .when-dark,
@@ -390,6 +440,7 @@ main > .content-form .cart-item
     background: #2b3035;
 }
 
+[data-bs-theme=dark] .theme-toggle,
 [data-bs-theme=dark] .product,
 [data-bs-theme=dark] .product .photo > img,
 [data-bs-theme=dark] .content-form .photo img,
