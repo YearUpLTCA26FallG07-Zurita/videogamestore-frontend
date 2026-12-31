@@ -18,6 +18,40 @@ function login()
     hideModalForm()
 }
 
+function showRegisterForm()
+{
+    templateBuilder.build('register-form', {}, 'login', () => {
+        document.getElementById("register-username").focus();
+    });
+}
+
+function register()
+{
+    const username = document.getElementById("register-username").value.trim();
+    const password = document.getElementById("register-password").value;
+    const confirm = document.getElementById("register-confirm").value;
+
+    // the store doesn't compare the two passwords, so it has to happen here
+    if(!username || !password || !confirm) showRegisterError("Please fill in all three boxes.");
+    else if(password !== confirm) showRegisterError("The passwords don't match.");
+    else
+    {
+        showRegisterError("");
+        document.getElementById("register-button").disabled = true; // no double sign-ups
+        userService.register(username, password, confirm);
+    }
+}
+
+// shows a problem inside the form, so nothing has to be typed again
+function showRegisterError(message)
+{
+    const error = document.getElementById("register-error");
+    if(!error) return; // the form was closed
+
+    error.innerText = message;
+    document.getElementById("register-button").disabled = false;
+}
+
 function showImageDetailForm(product, imageUrl)
 {
     const imageDetail = {

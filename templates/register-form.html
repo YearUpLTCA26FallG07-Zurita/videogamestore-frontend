@@ -1,0 +1,29 @@
+<div id="register-form" class="modal">
+  <div class="modal-dialog" role="document">
+    <form class="modal-content" onsubmit="register();return false;">
+      <div class="modal-header">
+        <h5 class="modal-title">Register</h5>
+        <button type="button" class="btn-close" onclick="hideModalForm()" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="form-floating mb-3">
+          <input type="text" class="form-control" id="register-username" placeholder="username" maxlength="50" autocomplete="username">
+          <label for="register-username">Username</label>
+        </div>
+        <div class="form-floating mb-3">
+          <input type="password" class="form-control" id="register-password" placeholder="password" maxlength="72" autocomplete="new-password">
+          <label for="register-password">Password</label>
+        </div>
+        <div class="form-floating mb-3">
+          <input type="password" class="form-control" id="register-confirm" placeholder="confirm password" maxlength="72" autocomplete="new-password">
+          <label for="register-confirm">Confirm Password</label>
+        </div>
+        <div id="register-error" class="form-error" role="alert"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="hideModalForm()">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="register-button">Register</button>
+      </div>
+    </form>
+  </div>
+</div>

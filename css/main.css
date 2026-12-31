@@ -314,6 +314,17 @@ main > .content-form .cart-item
     width: 50vw;
 }
 
+/* a problem shown inside a popup form */
+.form-error
+{
+    color: #c0392b;
+}
+
+[data-bs-theme=dark] .form-error
+{
+    color: #ff8a8a;
+}
+
 /* messages: the first one stops in the center of the header, any others stack under it */
 #errors
 {

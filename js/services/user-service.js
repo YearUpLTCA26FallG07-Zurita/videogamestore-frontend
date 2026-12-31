@@ -92,16 +92,23 @@ class UserService {
         };
 
         axios.post(url, register)
-             .then(response => {
-                 console.log(response.data)
+             .then(() => {
+                 hideModalForm();
+
+                 const data = {
+                     message: `Welcome, ${username}! Your account was created.`
+                 };
+
+                 templateBuilder.append("cart-message", data, "errors", true)
+
+                 this.login(username, password);
              })
             .catch(error => {
 
-                const data = {
-                    error: "User registration failed."
-                };
-
-                templateBuilder.append("error", data, "errors")
+                // the store answers 400 when the username is already in use
+                showRegisterError(error.response?.status === 400
+                    ? "That username is already taken."
+                    : "Registration failed. Please try again.");
             });
     }
 
